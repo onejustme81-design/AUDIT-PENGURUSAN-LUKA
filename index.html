@@ -23,22 +23,19 @@ function showReport(){
   var r=buildReport();
   var klinik=document.getElementById('klinik').value||'-', daerah=document.getElementById('daerah').value||'-', tarikh=document.getElementById('tarikh').value||'-', auditor=document.getElementById('auditor').value||'-';
   var tahun=(tarikh&&tarikh.length>=2)?('20'+tarikh.slice(-2)):('2026');
-  var pctAll=r.pct;
-  var TEAL='#0f766e';
+  var pctAll=r.pct; var TEAL='#0f766e';
   var kepala='<div style="font-family:Arial,Helvetica,sans-serif;color:#111"><h2 style="color:'+TEAL+';margin:0;font-size:20px">LAPORAN AUDIT PENJAGAAN LUKA PKD BALING</h2><table style="width:100%;border-collapse:collapse;margin:10px 0;font-size:13px"><tr><td style="padding:2px 0"><b>Negeri:</b> KEDAH</td><td style="padding:2px 0"><b>Fasiliti:</b> '+klinik+'</td></tr><tr><td style="padding:2px 0"><b>Pusingan:</b> 1</td><td style="padding:2px 0"><b>Tahun:</b> '+tahun+'</td></tr><tr><td style="padding:2px 0"><b>Juruaudit:</b> '+auditor+'</td><td style="padding:2px 0"><b>Tarikh:</b> '+tarikh+'</td></tr></table>';
   function tandatangan(){ return '<h3 style="border-left:5px solid '+TEAL+';padding-left:8px;color:'+TEAL+';margin:18px 0 8px">PENGESAHAN TANDATANGAN</h3><table style="width:100%;border-collapse:collapse;font-size:13px"><tr><td style="border:1px solid #999;padding:12px;width:50%"><b style="color:'+TEAL+'">DISEDIAKAN / DIAUDIT OLEH (JURUAUDIT)</b><br><span style="color:#888">Ruangan Tandatangan</span><br><br>________________________________<br><b>Nama:</b> '+auditor+'<br><b>Jawatan / Cop:</b> ________________<br><b>Tarikh:</b> '+tarikh+'</td><td style="border:1px solid #999;padding:12px"><b style="color:'+TEAL+'">DISAHKAN OLEH (KETUA KLINIK / WAKIL)</b><br><span style="color:#888">Ruangan Tandatangan</span><br><br>________________________________<br><b>Nama:</b> ________________<br><b>Jawatan / Cop:</b> ________________<br><b>Tarikh:</b> '+tarikh+'</td></tr></table>'; }
-  // ---- Bahagian 1 ----
   var sections=document.querySelectorAll('section.card');
   var huruf=['A','B','C','D','E','F','G','H','I'];
   var bahagian1='<h3 style="color:#7a1f1f;margin:14px 0 8px">BAHAGIAN 1: SENARAI SEMAK AUDIT (LAMPIRAN 11)</h3>';
   var skorArr=[]; var idxBahagian=0;
   sections.forEach(function(sec){
     var h=sec.querySelector('h2'); if(!h) return; var qs=sec.querySelectorAll('.q'); if(!qs.length) return;
-    var title=h.textContent.trim(); var sub=(sec.querySelector('.sub')||{}).textContent||'';
+    var title=h.textContent.trim();
     var rows='', skor=0, maks=0, skorQ=[], ya=0, jawab=0;
     qs.forEach(function(q){
       var txt=(q.querySelector('p b')||{}).textContent||'';
-      // No = nombor soalan sebenar (cth 3.1, 3.3(i)) - ambil dari mula teks
       var no=txt.split(' ')[0];
       var idx=q.querySelector('input[type=hidden]'); var id=idx?idx.id.replace('q',''):'';
       var v=idx?idx.value:'';
@@ -57,7 +54,6 @@ function showReport(){
     skorArr.push({skor:skor,maks:maks,skorQ:skorQ,title:title,pematuhan:pematuhan});
     idxBahagian++;
   });
-  // ---- Bahagian 2: Weightage (8 skop berskor, macam AKI) ----
   var bilik = skorArr[2] ? skorArr[2].skorQ[0] + skorArr[2].skorQ[1] : 0;
   var peralatan = skorArr[2] ? skorArr[2].skorQ[2] + skorArr[2].skorQ[3] + skorArr[2].skorQ[4] + skorArr[2].skorQ[5] : 0;
   var s4 = skorArr[3]||{skor:0}, s5 = skorArr[4]||{skor:0}, s6 = skorArr[5]||{skor:0}, s7 = skorArr[6]||{skor:0}, s8 = skorArr[7]||{skor:0}, s9 = skorArr[8]||{skor:0};
@@ -88,15 +84,6 @@ document.getElementById('btnHantarPdf').addEventListener('click',function(){
   var done=false; function ok(){ if(done)return; done=true; toast('Permintaan dihantar. Semak emel auditor dalam 1-2 minit (semak Spam juga).'); btn.disabled=false; btn.textContent='Hantar Laporan ke Emel Auditor (Ringkasan + Penuh)'; }
   fetch(WEBAPP_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:data}).then(ok).catch(function(){ hantarBorang(data, ok, btn); });
 });
-function hantarBorang(data, ok, btn){
-  try{
-    var ifr=document.getElementById('hantarIframe'); if(!ifr){ ifr=document.createElement('iframe'); ifr.id='hantarIframe'; ifr.name='hantarIframe'; ifr.style.display='none'; document.body.appendChild(ifr); }
-    var f=document.createElement('form'); f.method='POST'; f.action=WEBAPP_URL; f.target='hantarIframe'; f.style.display='none';
-    var inp=document.createElement('input'); inp.type='hidden'; inp.name='data'; inp.value=data; f.appendChild(inp); document.body.appendChild(f); f.submit();
-    setTimeout(function(){ document.body.removeChild(f); ok(); }, 1500);
-  }catch(err){ toast('Gagal hantar. Semak URL Apps Script / deployment.'); btn.disabled=false; btn.textContent='Hantar Laporan ke Emel Auditor (Ringkasan + Penuh)'; }
-}
-
 function hantarBorang(data, ok, btn){
   try{
     var ifr=document.getElementById('hantarIframe'); if(!ifr){ ifr=document.createElement('iframe'); ifr.id='hantarIframe'; ifr.name='hantarIframe'; ifr.style.display='none'; document.body.appendChild(ifr); }
